@@ -6,6 +6,8 @@
 --
 -- SPDX-License-Identifier: GPL-2.0-or-later
 
+set_plugin_info({ version = "0.1.0", description = "Airoha RACE dissector", repository = "https://github.com/srioo10/race-dissector" })
+
 local race = Proto("race", "Airoha RACE")
 local race_heur = Proto("race_heur", "Airoha RACE heuristic over ATT values")
 

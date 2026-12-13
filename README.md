@@ -36,7 +36,8 @@ Copy `race.lua` into your personal Lua plugins folder and restart Wireshark.
 `tshark -G folders` prints the exact path as "Personal Lua Plugins". To try it without installing, load it for one run:
 
 ```
-tshark -X lua_script:race.lua -r capture.pcap
+git clone https://github.com/srioo10/race-dissector
+tshark -X lua_script:race-dissector/race.lua -r capture.pcap
 ```
 
 ## Example
@@ -93,6 +94,10 @@ bash tests/run_tests.sh
 - Reassembly trusts the length field. A lost fragment or a false heuristic match merges unrelated bytes into one packet until the length is used up. Lengths above 4096 are not reassembled, which bounds the damage, but a real packet that long would not be decoded either.
 - With `tshark -2` and no display filter, Wireshark does not give Lua the ATT values on the first pass, so the heuristic only runs on the second pass. Packets are still decoded, but `race.reassembled_in` stays empty. Adding any display filter, such as `-Y race`, fixes it. The UUID and Decode As paths are not affected. The Wireshark GUI has not been tested.
 - In the synthetic discovery capture, Wireshark maps the notification handle to its UUID but not the write handle, so host writes there are decoded by the heuristic instead. Real captures may behave differently.
+
+## Status
+
+Version 0.1.0, a prototype. All tests pass, but they run on synthetic captures only. The plugin has not yet decoded traffic from a real headset. The first real-device capture is planned for 16 December 2026, and this section will say how it went. Until then, treat the command names and the reassembly as untested against real hardware.
 
 ## Credit
 
