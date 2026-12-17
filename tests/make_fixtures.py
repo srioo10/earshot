@@ -112,6 +112,12 @@ def main():
     ]
     pcap(OUT / "race_gatt.pcap", gatt)
     pcap(OUT / "race_gatt_discovery.pcap", gatt[:3] + discovery() + gatt[3:7])
+    # Replies a broken or hostile device could send.
+    full = race(0x05, 0x5B, 0x1E08, b"\x00" + b"A" * 16 + b"SDK".ljust(48, b"\0") + b"B" * 48)
+    pcap(OUT / "race_tricky.pcap", mtu + [
+        notify(full),                                                   # 4 text fields filled to the end, no null byte
+        notify(race(0x05, 0x5B, 0x1E08)),                               # 5 reply with no data at all
+    ])
     # RFCOMM on L2CAP CID 0x0040, DLCI 42 (server channel 21, the usual RACE channel).
     pcap(OUT / "race_rfcomm.pcap", [
         le_connect(),

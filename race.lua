@@ -138,18 +138,23 @@ local function feed(key, s, num)
     return out
 end
 
+-- The text up to the first null byte. TvbRange:stringz() would read on past the end of the field.
+local function text(range)
+    return range:string():match("^%Z*")
+end
+
 local function add_build_version(tree, tvb, pinfo)
-    local d = tvb:range(6)
-    tree:add(f.status, d(0, 1))
-    if d:len() < 113 then
+    if tvb:len() > 6 then tree:add(f.status, tvb(6, 1)) end
+    if tvb:len() < 6 + 113 then
         tree:add_proto_expert_info(e.short_reply)
         return
     end
+    local d = tvb:range(6)
     local soc, sdk, date = d(1, 16), d(17, 48), d(65, 48)
-    tree:add(f.soc, soc, soc:stringz())
-    tree:add(f.sdk, sdk, sdk:stringz())
-    tree:add(f.date, date, date:stringz())
-    pinfo.cols.info:append(string.format(" [%s %s %s]", soc:stringz(), sdk:stringz(), date:stringz()))
+    tree:add(f.soc, soc, text(soc))
+    tree:add(f.sdk, sdk, text(sdk))
+    tree:add(f.date, date, text(date))
+    pinfo.cols.info:append(string.format(" [%s %s %s]", text(soc), text(sdk), text(date)))
 end
 
 -- tvb holds exactly one RACE packet (or a malformed tail).
@@ -170,7 +175,7 @@ local function add_packet(tvb, pinfo, root, bad)
     tree:append_text(string.format(", %s, %s", name, types[typ]))
     pinfo.cols.info:append(string.format(" %s %s", name, typ == 0x5B and "reply" or types[typ]:lower()))
     if tvb:len() > 6 then tree:add(f.data, tvb(6)) end
-    if cmd == BUILD_VERSION and typ == 0x5B and tvb:len() > 6 then
+    if cmd == BUILD_VERSION and typ == 0x5B then
         add_build_version(tree, tvb, pinfo)
     end
 end

@@ -67,4 +67,10 @@ check "RFCOMM Decode As, two packets in one frame" "$(printf '2|0x1e08,0x0cd5|\n
     -r $FX/race_rfcomm.pcap -d btl2cap.cid==0x0040,btrfcomm -d btrfcomm.dlci==42,race \
     -Y race.cmd $F -e frame.number -e race.cmd -e race.build.soc
 
+check "text without a null byte stays in its field" "4|$(printf 'A%.0s' {1..16})|SDK|$(printf 'B%.0s' {1..48})|" \
+    -r $FX/race_tricky.pcap -Y "frame.number==4" $F -e frame.number -e race.build.soc -e race.build.sdk -e race.build.date -e _ws.expert.message
+
+check "empty reply is flagged" "5|Build version reply shorter than 113 data bytes" \
+    -r $FX/race_tricky.pcap -Y "frame.number==5" $F -e frame.number -e _ws.expert.message
+
 [ $fail -eq 0 ] && echo "all passed" || { echo "some checks failed"; exit 1; }
