@@ -97,7 +97,7 @@ bash tests/run_tests.sh
 
 ## Status
 
-Version 0.1.0, a prototype. All tests pass, but they run on synthetic captures only. The plugin has not yet decoded traffic from a real headset. The first real-device capture is planned for 16 December 2026, and this section will say how it went. Until then, treat the command names and the reassembly as untested against real hardware.
+Version 0.1.0, a prototype. All tests pass, but they run on synthetic captures only. The plugin has not yet decoded traffic from a real headset. No date is set for a real-device capture, because it needs a headset that uses RACE. Until then, treat the command names and the reassembly as untested against real hardware.
 
 ## Credit
 
