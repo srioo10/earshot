@@ -118,6 +118,14 @@ def main():
         notify(full),                                                   # 4 text fields filled to the end, no null byte
         notify(race(0x05, 0x5B, 0x1E08)),                               # 5 reply with no data at all
     ])
+    # The attack from the white paper: which firmware is this, then the link keys. The key is made up.
+    pcap(OUT / "race_attack.pcap", mtu + [
+        write_cmd(race(0x05, 0x5A, 0x1E08)),                            # 4
+        notify(reply[:50]), notify(reply[50:100]), notify(reply[100:]),  # 5-7
+        write_cmd(race(0x05, 0x5A, 0x0CC0)),                            # 8 GET_LINK_KEY
+        notify(race(0x05, 0x5B, 0x0CC0, b"\x00" + bytes(range(22)))),    # 9 and the answer
+        write_cmd(race(0x05, 0x5A, 0x1681, bytes(8))),                  # 10 WRITE_ADDRESS, no answer
+    ])
     # RFCOMM on L2CAP CID 0x0040, DLCI 42 (server channel 21, the usual RACE channel).
     pcap(OUT / "race_rfcomm.pcap", [
         le_connect(),

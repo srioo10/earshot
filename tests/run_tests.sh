@@ -35,10 +35,10 @@ check "heuristic on ATT values" "$(cat <<'EOF'
 5||||||RACE packet continues in a later frame
 6||||||RACE packet continues in a later frame
 7|0x05|0x5b|115|0x1e08|ab158x_evb|
-8|0x05|0x5a|8|0x0403||
+8|0x05|0x5a|8|0x0403||Reads flash, where link keys and firmware are kept
 9|0x05|0x5d|10|0x0cd5||
 10|0x05|0x5a|1|||Length below 2 (it must count the 2-byte command ID)
-11|0x15|0x5a|4|0x1c08||Bytes that do not start a RACE packet
+11|0x15|0x5a|4|0x1c08||Starts a firmware update,Bytes that do not start a RACE packet
 EOF
 )" -r $FX/race_gatt.pcap -Y race $F -e frame.number -e race.head -e race.type -e race.length \
     -e race.cmd -e race.build.soc -e _ws.expert.message
@@ -69,6 +69,14 @@ check "RFCOMM Decode As, two packets in one frame" "$(printf '2|0x1e08,0x0cd5|\n
 
 check "text without a null byte stays in its field" "4|$(printf 'A%.0s' {1..16})|SDK|$(printf 'B%.0s' {1..48})|" \
     -r $FX/race_tricky.pcap -Y "frame.number==4" $F -e frame.number -e race.build.soc -e race.build.sdk -e race.build.date -e _ws.expert.message
+
+check "an attack stands out" "$(cat <<'EOF'
+8|0x0cc0|Reads Bluetooth link keys. With one, an attacker can pose as these headphones to the paired phone
+9|0x0cc0|The device answered a dangerous command
+10|0x1681|Writes memory, which can change what the running firmware does
+EOF
+)" \
+    -r $FX/race_attack.pcap -Y race.risk $F -e frame.number -e race.cmd -e _ws.expert.message
 
 check "empty reply is flagged" "5|Build version reply shorter than 113 data bytes" \
     -r $FX/race_tricky.pcap -Y "frame.number==5" $F -e frame.number -e _ws.expert.message

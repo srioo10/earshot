@@ -2,7 +2,16 @@
 
 A Wireshark dissector, written as a Lua plugin, for RACE. RACE is the proprietary control protocol in Airoha Bluetooth audio chips, and many headphones and earbuds expose it over BLE GATT, Bluetooth Classic RFCOMM or USB HID. ERNW's research showed that on many devices it answers without pairing and can read and write flash and RAM. This plugin makes captures of that traffic readable.
 
-It only parses captured bytes. It never sends anything to a device.
+It also spots the attack. Someone reading your headphones' link keys can later pose as them to your phone (CVE-2025-20700 to 20702), and in a capture that now looks like this:
+
+```
+$ tshark -X lua_script:race.lua -r tests/fixtures/race_attack.pcap -Y race.risk
+    8  localhost → 11:22:33:44:55:66  RACE  GET_LINK_KEY command, expects response [DANGEROUS]
+    9  11:22:33:44:55:66 → localhost  RACE  GET_LINK_KEY reply [DANGEROUS, answered]
+   10  localhost → 11:22:33:44:55:66  RACE  WRITE_ADDRESS command, expects response [DANGEROUS]
+```
+
+(a synthetic capture, with some columns left out). It only parses captured bytes. It never sends anything to a device.
 
 ## What it shows
 
@@ -13,6 +22,7 @@ For every RACE packet it adds an "Airoha RACE" tree with these fields:
 - `race.length`: the length field, which counts the command ID and the data.
 - `race.cmd`: the command ID, with a name when it is known (GET_BUILD_VERSION, STORAGE_PAGE_READ, READ_ADDRESS, GET_LINK_KEY, the FOTA commands and others).
 - `race.data`: the bytes after the command ID.
+- `race.risk`: on commands that read link keys, flash or memory, write or erase them, or start and commit a firmware update, what an attacker gets out of it. The command is a warning in Wireshark's expert info, and an answer from the device is an error, so `Analyze > Expert Information` lists every one in a capture. The makers' own app uses some of these for updates, so look at who is asking.
 
 A GET_BUILD_VERSION reply is also decoded as text into `race.status`, `race.build.soc`, `race.build.sdk` and `race.build.date`, and the three strings go into the Info column. They are useful for telling which device and firmware a capture came from.
 
@@ -78,7 +88,7 @@ The Bluetooth layers above RACE and some expert detail lines are cut here, and t
 
 ## Tests
 
-`tests/make_fixtures.py` writes three pcap files in `tests/fixtures/`. They are synthetic: the script makes up every byte, using the layouts from the sources, and none of it came from a real device. They use link type 201 (Bluetooth HCI H4 with pseudo-header) and cover a split build version reply, the white paper's sample STORAGE_PAGE_READ, an indication, a length of 1, trailing junk, a non-RACE notification, GATT discovery and RFCOMM.
+`tests/make_fixtures.py` writes the pcap files in `tests/fixtures/`. They are synthetic: the script makes up every byte, using the layouts from the sources, and none of it came from a real device. They use link type 201 (Bluetooth HCI H4 with pseudo-header) and cover a split build version reply, the white paper's sample STORAGE_PAGE_READ, an indication, a length of 1, trailing junk, a non-RACE notification, GATT discovery, a link key attack and RFCOMM.
 
 `tests/run_tests.sh` checks that the fixtures match the generator, then runs tshark over them and compares the decoded fields with what is expected. It covers the heuristic, two-pass reassembly, Decode As on ATT and RFCOMM, and the UUID path. CI runs the same script on Ubuntu with tshark from the Wireshark stable PPA.
 
@@ -97,7 +107,7 @@ bash tests/run_tests.sh
 
 ## Status
 
-Version 0.1.0, a prototype. All tests pass, but they run on synthetic captures only. The plugin has not yet decoded traffic from a real headset. No date is set for a real-device capture, because it needs a headset that uses RACE. Until then, treat the command names and the reassembly as untested against real hardware.
+Version 0.2.0, a prototype. All tests pass, but they run on synthetic captures only. The plugin has not yet decoded traffic from a real headset. No date is set for a real-device capture, because it needs a headset that uses RACE. Until then, treat the command names and the reassembly as untested against real hardware.
 
 ## Credit
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0 - 2026-12-22
+
+- Marks the commands an attacker would use (link keys, flash, memory, firmware updates) and whether the device answered them: `race.risk` and expert info.
+
 ## 0.1.0 - 2026-12-13
 
 - First version: decodes RACE over BLE GATT (heuristic, UUID, Decode As) and RFCOMM, with reassembly of split replies and a decoded build version reply.

@@ -6,7 +6,7 @@
 --
 -- SPDX-License-Identifier: GPL-2.0-or-later
 
-set_plugin_info({ version = "0.1.0", description = "Airoha RACE dissector", repository = "https://github.com/srioo10/race-dissector" })
+set_plugin_info({ version = "0.2.0", description = "Airoha RACE dissector", repository = "https://github.com/srioo10/race-dissector" })
 
 local race = Proto("race", "Airoha RACE")
 local race_heur = Proto("race_heur", "Airoha RACE heuristic over ATT values")
@@ -40,12 +40,25 @@ local commands = {
     [0x1E08] = "GET_BUILD_VERSION",
 }
 
+-- What someone gets out of the commands that matter in an attack. On devices with CVE-2025-20700 to 20702 anyone in range can send them.
+local risks = {
+    [0x0CC0] = "Reads Bluetooth link keys. With one, an attacker can pose as these headphones to the paired phone",
+    [0x0403] = "Reads flash, where link keys and firmware are kept",
+    [0x1680] = "Reads memory",
+    [0x1681] = "Writes memory, which can change what the running firmware does",
+    [0x0402] = "Writes flash, which can change the firmware for good",
+    [0x0404] = "Erases flash",
+    [0x1C08] = "Starts a firmware update",
+    [0x1C02] = "Switches to the uploaded firmware",
+}
+
 local f = {
     head = ProtoField.uint8("race.head", "Head", base.HEX, heads),
     type = ProtoField.uint8("race.type", "Type", base.HEX, types),
     length = ProtoField.uint16("race.length", "Length", base.DEC, nil, nil, "Bytes after this field: command ID plus data"),
     cmd = ProtoField.uint16("race.cmd", "Command", base.HEX, commands),
     data = ProtoField.bytes("race.data", "Data"),
+    risk = ProtoField.string("race.risk", "Risk"),
     status = ProtoField.uint8("race.status", "Status", base.HEX),
     soc = ProtoField.string("race.build.soc", "SoC name"),
     sdk = ProtoField.string("race.build.sdk", "SDK version"),
@@ -57,6 +70,8 @@ local f = {
 race.fields = f
 
 local e = {
+    risk = ProtoExpert.new("race.risk.asked", "Dangerous command", expert.group.SECURITY, expert.severity.WARN),
+    answered = ProtoExpert.new("race.risk.answered", "The device answered a dangerous command", expert.group.SECURITY, expert.severity.ERROR),
     bad_length = ProtoExpert.new("race.bad_length", "Length below 2 (it must count the 2-byte command ID)",
         expert.group.MALFORMED, expert.severity.ERROR),
     too_long = ProtoExpert.new("race.too_long", "Length above the reassembly limit",
@@ -68,7 +83,7 @@ local e = {
     fragment = ProtoExpert.new("race.fragment.expert", "RACE packet continues in a later frame",
         expert.group.REASSEMBLE, expert.severity.CHAT),
 }
-race.experts = { e.bad_length, e.too_long, e.short_reply, e.junk, e.fragment }
+race.experts = { e.risk, e.answered, e.bad_length, e.too_long, e.short_reply, e.junk, e.fragment }
 
 local att_value = Field.new("btatt.value")
 local att_handle = Field.new("btatt.handle")
@@ -174,6 +189,12 @@ local function add_packet(tvb, pinfo, root, bad)
     local name = commands[cmd] or string.format("0x%04x", cmd)
     tree:append_text(string.format(", %s, %s", name, types[typ]))
     pinfo.cols.info:append(string.format(" %s %s", name, typ == 0x5B and "reply" or types[typ]:lower()))
+    if risks[cmd] then
+        local reply = typ == 0x5B or typ == 0x5D
+        local item = tree:add(f.risk, tvb(4, 2), risks[cmd]):set_generated()
+        if reply then item:add_proto_expert_info(e.answered) else item:add_proto_expert_info(e.risk, risks[cmd]) end
+        pinfo.cols.info:append(reply and " [DANGEROUS, answered]" or " [DANGEROUS]")
+    end
     if tvb:len() > 6 then tree:add(f.data, tvb(6)) end
     if cmd == BUILD_VERSION and typ == 0x5B then
         add_build_version(tree, tvb, pinfo)
