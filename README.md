@@ -1,8 +1,9 @@
 # race-dissector
 
-A Wireshark dissector, written as a Lua plugin, for RACE. RACE is the proprietary control protocol in Airoha Bluetooth audio chips, and many headphones and earbuds expose it over BLE GATT, Bluetooth Classic RFCOMM or USB HID. ERNW's research showed that on many devices it answers without pairing and can read and write flash and RAM. This plugin makes captures of that traffic readable.
+Many Bluetooth headphones from Sony, JBL, Bose, Marshall, Jabra and others have a factory debug channel called RACE that was never locked. On firmware without the 2025 fixes, anyone in Bluetooth range can use it without pairing, copy the headphones' keys and pose as them to your phone (CVE-2025-20700 to 20702, found by ERNW). There are two tools here for it:
 
-It also spots the attack. Someone reading your headphones' link keys can later pose as them to your phone (CVE-2025-20700 to 20702), and in a capture that now looks like this:
+- **[BudCheck](budcheck/)** tells you if your own headphones answer on that channel. It's a web page, you press one button.
+- **`race.lua`** is a Wireshark plugin that shows what somebody did over that channel, and marks the attack.
 
 ```
 $ tshark -X lua_script:race.lua -r tests/fixtures/race_attack.pcap -Y race.risk
@@ -11,9 +12,25 @@ $ tshark -X lua_script:race.lua -r tests/fixtures/race_attack.pcap -Y race.risk
    10  localhost → 11:22:33:44:55:66  RACE  WRITE_ADDRESS command, expects response [DANGEROUS]
 ```
 
-(a synthetic capture, with some columns left out). It only parses captured bytes. It never sends anything to a device.
+That's a made-up capture with some columns left out. Frame 9 is the bad one: the headphones handed over their keys.
 
-## What it shows
+Both tools are read-only. The plugin never sends anything, and BudCheck sends one harmless question, "which firmware version are you?". Neither has seen a RACE reply from real headphones yet. The one pair BudCheck was tried on didn't have the channel.
+
+## Check your own headphones
+
+BudCheck needs Chrome or Edge on Android, Windows, macOS or ChromeOS, because Firefox, Safari and iPhones can't talk to Bluetooth devices from a page.
+
+```
+git clone https://github.com/srioo10/race-dissector
+cd race-dissector/budcheck
+python3 -m http.server 8000        # then open http://localhost:8000
+```
+
+Put the headphones in pairing mode, press the button and pick them from the list. [Its own README](budcheck/README.md) says what each result means and what it can't see.
+
+The rest of this page is about the Wireshark plugin.
+
+## What the plugin shows
 
 For every RACE packet it adds an "Airoha RACE" tree with these fields:
 
@@ -90,7 +107,7 @@ The Bluetooth layers above RACE and some expert detail lines are cut here, and t
 
 `tests/make_fixtures.py` writes the pcap files in `tests/fixtures/`. They are synthetic: the script makes up every byte, using the layouts from the sources, and none of it came from a real device. They use link type 201 (Bluetooth HCI H4 with pseudo-header) and cover a split build version reply, the white paper's sample STORAGE_PAGE_READ, an indication, a length of 1, trailing junk, a non-RACE notification, GATT discovery, a link key attack and RFCOMM.
 
-`tests/run_tests.sh` checks that the fixtures match the generator, then runs tshark over them and compares the decoded fields with what is expected. It covers the heuristic, two-pass reassembly, Decode As on ATT and RFCOMM, and the UUID path. CI runs the same script on Ubuntu with tshark from the Wireshark stable PPA.
+`tests/run_tests.sh` checks that the fixtures match the generator, then runs tshark over them and compares the decoded fields with what is expected. It covers the heuristic, two-pass reassembly, Decode As on ATT and RFCOMM, and the UUID path. The plugin and BudCheck read RACE with separate code, so the script also gives both the same bytes and fails if they disagree. That check needs Node.js. CI runs the same script on Ubuntu with tshark from the Wireshark stable PPA.
 
 ```
 bash tests/run_tests.sh
@@ -115,4 +132,4 @@ The protocol work is by Dennis Heinze and Frieder Steinmetz of ERNW: White Paper
 
 ## License
 
-GPL-2.0-or-later, the same license as Wireshark. That keeps the code free to be turned into a built-in dissector and merged upstream. `docs/UPSTREAM.md` describes what that would take.
+The plugin is GPL-2.0-or-later, the same license as Wireshark. That keeps the code free to be turned into a built-in dissector and merged upstream. `docs/UPSTREAM.md` describes what that would take. BudCheck, everything in `budcheck/`, is [MIT](budcheck/LICENSE).

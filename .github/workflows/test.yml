@@ -1,5 +1,7 @@
 name: test
 on: [push, pull_request]
+permissions:
+  contents: read
 jobs:
   tshark:
     runs-on: ubuntu-24.04
@@ -12,3 +14,5 @@ jobs:
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y tshark
           tshark --version | head -1
       - run: bash tests/run_tests.sh
+      - run: node --test
+        working-directory: budcheck

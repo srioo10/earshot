@@ -81,4 +81,9 @@ EOF
 check "empty reply is flagged" "5|Build version reply shorter than 113 data bytes" \
     -r $FX/race_tricky.pcap -Y "frame.number==5" $F -e frame.number -e _ws.expert.message
 
+# The plugin and the BudCheck page read RACE with separate code, so they have to agree on the same bytes.
+tshark -r $FX/race_gatt.pcap -Y "frame.number in {4,5,6,7}" -T fields -e btatt.value > "$tmp/values"
+check "BudCheck reads the same reply" "$(node budcheck/tools/agree.mjs race.lua "$tmp/values")" \
+    -r $FX/race_gatt.pcap -Y race.build.soc $F -e race.status -e race.build.soc -e race.build.sdk -e race.build.date
+
 [ $fail -eq 0 ] && echo "all passed" || { echo "some checks failed"; exit 1; }

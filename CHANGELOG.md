@@ -1,5 +1,9 @@
 # Changelog
 
+## Not released yet
+
+- BudCheck moved in from its own repository, with its history. A shared test checks that both tools read the same bytes the same way.
+
 ## 0.2.0 - 2026-12-22
 
 - Marks the commands an attacker would use (link keys, flash, memory, firmware updates) and whether the device answered them: `race.risk` and expert info.

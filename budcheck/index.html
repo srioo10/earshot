@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BudCheck: do your earbuds expose Airoha RACE?</title>
+  <meta name="description" content="Check whether your own Bluetooth earbuds or headphones answer the Airoha RACE debug protocol over Bluetooth LE (CVE-2025-20700, -20701, -20702).">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#17171a" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <p id="mock-banner" class="mock" hidden>Mock mode. No Bluetooth is used and the result below is fake. It exists only to test this page.</p>
+  <main>
+    <h1>BudCheck</h1>
+    <p class="lede">Find out if <strong>your own</strong> Bluetooth earbuds or headphones answer the Airoha RACE debug protocol, the channel behind CVE-2025-20700, CVE-2025-20701 and CVE-2025-20702.</p>
+
+    <section aria-labelledby="how">
+      <h2 id="how">How to check</h2>
+      <ol>
+        <li>Put your earbuds or headphones in pairing mode, or at least turn them on and keep them close.</li>
+        <li>Close the vendor app on this device, so it is not holding the connection.</li>
+        <li>Press the button and pick your device in the browser's Bluetooth list.</li>
+      </ol>
+      <button id="check" type="button">Check my earbuds</button>
+      <div id="result" class="result" role="status" aria-live="polite" tabindex="-1" hidden></div>
+    </section>
+
+    <section aria-labelledby="safety">
+      <h2 id="safety">What this page does to your device</h2>
+      <p>It sends exactly one command: “tell me your firmware build version” (RACE command <code>0x1E08</code>). It reads the reply, shows it to you and disconnects. It does not read memory or flash, does not ask for pairing keys, writes nothing to the device and contains no exploit code.</p>
+      <p>It only talks to the one device you pick in your browser's own Bluetooth chooser. It cannot scan for or reach anyone else's device. Nothing is uploaded anywhere; there is no server behind this page.</p>
+    </section>
+
+    <section aria-labelledby="about">
+      <h2 id="about">What the flaws are</h2>
+      <p>In 2025 ERNW found that many headphones built on Airoha Bluetooth chips expose RACE, a factory debug protocol, without any authentication. Someone within Bluetooth range could read and write the device's memory, pull out the keys it shares with your phone and then pose as your headphones to that phone.</p>
+      <ul>
+        <li><strong>CVE-2025-20700</strong>: RACE reachable over Bluetooth LE (GATT) without authentication.</li>
+        <li><strong>CVE-2025-20701</strong>: Bluetooth Classic connections accepted without pairing consent.</li>
+        <li><strong>CVE-2025-20702</strong>: RACE itself gives anyone connected powerful commands, such as reading and writing memory.</li>
+      </ul>
+      <p>Airoha gave vendors a fixed SDK in June 2025, but each brand has to ship its own firmware update. Affected chip families include AB156x, AB157x, AB158x, AB159x and AB1627, used in products from Sony, Marshall, JBL, Bose, Jabra, Beyerdynamic and others.</p>
+    </section>
+
+    <section aria-labelledby="browsers">
+      <h2 id="browsers">Which browser to use</h2>
+      <p>Chrome or Edge on Android, Windows, macOS or ChromeOS. Firefox and Safari cannot talk to Bluetooth devices, and no browser on iPhone or iPad can. On Linux, Chrome only allows it after you turn on <code>chrome://flags/#enable-experimental-web-platform-features</code>.</p>
+    </section>
+
+    <section aria-labelledby="limits">
+      <h2 id="limits">Limits</h2>
+      <p>This only looks at Bluetooth LE. RACE can also run over Bluetooth Classic (RFCOMM), and browsers cannot open those connections, so a clean result here does not rule that out. Some devices only show the service in pairing mode. A clean result is not a guarantee. For a fuller check, use ERNW's <a href="https://github.com/auracast-research/race-toolkit">RACE Toolkit</a> on a computer.</p>
+    </section>
+  </main>
+  <footer>
+    <p>Research and protocol details by <a href="https://insinuator.net/2025/12/bluetooth-headphone-jacking-full-disclosure-of-airoha-race-vulnerabilities">ERNW (Dennis Heinze, Frieder Steinmetz)</a>. BudCheck is an independent page, not made or endorsed by ERNW, Airoha or any headphone maker. MIT licensed.</p>
+  </footer>
+</body>
+</html>

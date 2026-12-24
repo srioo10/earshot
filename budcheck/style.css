@@ -1,0 +1,85 @@
+:root {
+  --bg: #fbfaf7;
+  --fg: #1d1d1b;
+  --muted: #55524c;
+  --line: #d9d5cc;
+  --accent: #1f4fbf;
+  --bad: #a3201a;
+  --bad-bg: #fbeceb;
+  --warn: #8a5300;
+  --warn-bg: #fdf3e2;
+  --ok: #1d6b33;
+  --ok-bg: #e9f5ec;
+  --info-bg: #eef1f8;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.55;
+  color: var(--fg);
+  background: var(--bg);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17171a;
+    --fg: #ecebe8;
+    --muted: #b4b0a8;
+    --line: #3a3a40;
+    --accent: #8fb0ff;
+    --bad: #ff9c94;
+    --bad-bg: #3a1a18;
+    --warn: #f2c27a;
+    --warn-bg: #36290f;
+    --ok: #8fd8a2;
+    --ok-bg: #16301e;
+    --info-bg: #222a3a;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main, footer { max-width: 40rem; margin: 0 auto; padding: 1rem 1.25rem; }
+h1 { font-size: 2rem; margin: 1.5rem 0 0.25rem; }
+h2 { font-size: 1.2rem; margin-top: 2rem; }
+h3 { font-size: 1.05rem; margin: 0.75rem 0 0.25rem; }
+h1, h2, h3 { text-wrap: balance; }
+.lede { font-size: 1.1rem; }
+a { color: var(--accent); }
+code { font-size: 0.95em; overflow-wrap: anywhere; }
+li { margin: 0.25rem 0; }
+button {
+  font: inherit;
+  font-weight: 600;
+  min-height: 48px;
+  width: 100%;
+  max-width: 20rem;
+  padding: 0.75rem 1.25rem;
+  border: 0;
+  border-radius: 0.5rem;
+  color: #fff;
+  background: #1f4fbf;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button:hover { background: #183f99; }
+button:focus-visible, .result:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+button:disabled { opacity: 0.6; cursor: not-allowed; }
+.result {
+  margin-top: 1.25rem;
+  padding: 0.5rem 1rem 0.75rem;
+  border-left: 6px solid var(--line);
+  border-radius: 0.25rem;
+  background: var(--info-bg);
+}
+.result:focus { outline: none; }
+.result.bad { border-color: var(--bad); background: var(--bad-bg); }
+.result.bad > h3:first-of-type { color: var(--bad); }
+.result.warn { border-color: var(--warn); background: var(--warn-bg); }
+.result.warn > h3:first-of-type { color: var(--warn); }
+.result.ok { border-color: var(--ok); background: var(--ok-bg); }
+.result.ok > h3:first-of-type { color: var(--ok); }
+.mock {
+  margin: 0;
+  padding: 0.6rem 1rem;
+  text-align: center;
+  font-weight: 700;
+  color: #000;
+  background: repeating-linear-gradient(45deg, #ffd84d 0 12px, #ffe680 12px 24px);
+}
+footer { color: var(--muted); font-size: 0.9rem; border-top: 1px solid var(--line); margin-top: 2rem; }
