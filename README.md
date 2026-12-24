@@ -1,8 +1,8 @@
-# race-dissector
+# earshot
 
 Many Bluetooth headphones from Sony, JBL, Bose, Marshall, Jabra and others have a factory debug channel called RACE that was never locked. On firmware without the 2025 fixes, anyone in Bluetooth range can use it without pairing, copy the headphones' keys and pose as them to your phone (CVE-2025-20700 to 20702, found by ERNW). There are two tools here for it:
 
-- **[BudCheck](budcheck/)** tells you if your own headphones answer on that channel. It's a web page, you press one button.
+- **[BudCheck](https://srioo10.github.io/earshot/)** tells you if your own headphones answer on that channel. It's a web page, you press one button.
 - **`race.lua`** is a Wireshark plugin that shows what somebody did over that channel, and marks the attack.
 
 ```
@@ -18,15 +18,9 @@ Both tools are read-only. The plugin never sends anything, and BudCheck sends on
 
 ## Check your own headphones
 
-BudCheck needs Chrome or Edge on Android, Windows, macOS or ChromeOS, because Firefox, Safari and iPhones can't talk to Bluetooth devices from a page.
+Open **[srioo10.github.io/earshot](https://srioo10.github.io/earshot/)** in Chrome or Edge on Android, Windows, macOS or ChromeOS. Firefox, Safari and iPhones can't talk to Bluetooth devices from a page.
 
-```
-git clone https://github.com/srioo10/race-dissector
-cd race-dissector/budcheck
-python3 -m http.server 8000        # then open http://localhost:8000
-```
-
-Put the headphones in pairing mode, press the button and pick them from the list. [Its own README](budcheck/README.md) says what each result means and what it can't see.
+Put the headphones in pairing mode, press the button and pick them from the list. Nothing is uploaded: the page may not contact any server after it has loaded, and the browser enforces that. [Its own README](budcheck/README.md) says what each result means and what it can't see.
 
 The rest of this page is about the Wireshark plugin.
 
@@ -63,8 +57,8 @@ Copy `race.lua` into your personal Lua plugins folder and restart Wireshark.
 `tshark -G folders` prints the exact path as "Personal Lua Plugins". To try it without installing, load it for one run:
 
 ```
-git clone https://github.com/srioo10/race-dissector
-tshark -X lua_script:race-dissector/race.lua -r capture.pcap
+git clone https://github.com/srioo10/earshot
+tshark -X lua_script:earshot/race.lua -r capture.pcap
 ```
 
 ## Example

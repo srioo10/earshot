@@ -2,6 +2,8 @@
 
 ## Not released yet
 
+- New name: this was race-dissector.
+- BudCheck is online at srioo10.github.io/earshot, with a policy that stops the page from contacting any server.
 - BudCheck moved in from its own repository, with its history. A shared test checks that both tools read the same bytes the same way.
 
 ## 0.2.0 - 2026-12-22

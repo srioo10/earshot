@@ -34,7 +34,7 @@ python3 -m http.server 8000
 # open http://localhost:8000
 ```
 
-There is no hosted copy yet.
+It's online at [srioo10.github.io/earshot](https://srioo10.github.io/earshot/).
 
 ## What a result means
 
@@ -62,7 +62,7 @@ That is all. These are shown on the page and nowhere else.
 
 The page only checks. It sends exactly one read-only RACE command, "get build version" (`0x1E08`), to the device you picked in your browser's own chooser, reads the reply and disconnects. It does not read memory or flash, does not ask for link keys, writes nothing to the device and contains no exploit code. It cannot scan for or reach other people's devices, because the browser only hands it the one device you chose.
 
-There is no server, no analytics, no cookies and no local storage. The page is three static files and makes no network requests after it loads. Nothing you see is sent anywhere.
+There is no server, no analytics, no cookies and no local storage. The page is four static files and makes no network requests after it loads. Its content security policy forbids them, so the browser would block one. Nothing you see is sent anywhere.
 
 ## Earbud survey
 
